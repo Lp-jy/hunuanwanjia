@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>护暖万家 · 数据可视化分析平台</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="header">
+  <div class="header-left">
+    <h1 class="logo">🏥 护暖万家</h1>
+    <span class="subtitle">数据可视化分析平台</span>
+  </div>
+  <div class="header-right">
+    <span id="dataStatus" class="data-status">未加载数据</span>
+    <a href="/survey" target="_blank" class="btn btn-outline btn-sm" style="background:rgba(39,174,96,0.3);border-color:#27ae60">📝 填写问卷</a>
+    <button class="btn btn-outline btn-sm" id="btnUpload" onclick="showUploadModal()">📁 上传数据</button>
+    <button class="btn btn-outline btn-sm" id="btnSample" onclick="loadSample()">📋 加载示例</button>
+    <button class="btn btn-outline btn-sm" id="btnLoadServer" onclick="loadServerData()">🔄 加载收集数据</button>
+  </div>
+</header>
+
+<!-- 筛选栏 -->
+<div class="filter-bar" id="filterBar">
+  <div class="filter-bar-inner">
+    <span class="filter-label">🔍 筛选：</span>
+    <div class="filter-tags" id="filterTags"></div>
+    <button class="btn btn-sm btn-text" onclick="showFilterPanel()" id="btnFilterAdd">+ 添加筛选</button>
+    <button class="btn btn-sm btn-text" id="btnFilterClear" onclick="clearFilters()" style="display:none">✕ 清除全部</button>
+    <span class="filter-count" id="filterCount"></span>
+  </div>
+</div>
+
+<!-- Tab导航 -->
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">📊 数据总览</button>
+  <button class="tab-btn" data-tab="frequency" onclick="switchTab('frequency')">📈 频率分析</button>
+  <button class="tab-btn" data-tab="stats" onclick="switchTab('stats')">📋 描述统计</button>
+  <button class="tab-btn" data-tab="crosstab" onclick="switchTab('crosstab')">🔀 交叉分析</button>
+  <button class="tab-btn" data-tab="responses" onclick="switchTab('responses')">📝 个体查看</button>
+  <button class="tab-btn" data-tab="export" onclick="switchTab('export')">💾 数据导出</button>
+</nav>
+
+<!-- 主内容区 -->
+<main class="main-content">
+
+  <!-- Tab 1: 数据总览 -->
+  <section class="tab-content active" id="tab-overview">
+    <div class="stat-cards" id="statCards">
+      <div class="stat-card"><div class="stat-value">--</div><div class="stat-label">总答卷数</div></div>
+      <div class="stat-card"><div class="stat-value">--</div><div class="stat-label">有效问卷</div></div>
+      <div class="stat-card"><div class="stat-value">--</div><div class="stat-label">完成率</div></div>
+      <div class="stat-card"><div class="stat-value">--</div><div class="stat-label">日期范围</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card half"><div class="chart-title">提交时间线</div><div class="chart-box" id="chart-timeline"></div></div>
+      <div class="chart-card half"><div class="chart-title">年龄分布</div><div class="chart-box" id="chart-age"></div></div>
+    </div>
+    <div class="chart-row three">
+      <div class="chart-card"><div class="chart-title">性别分布</div><div class="chart-box" id="chart-gender"></div></div>
+      <div class="chart-card"><div class="chart-title">居住方式</div><div class="chart-box" id="chart-living"></div></div>
+      <div class="chart-card"><div class="chart-title">ADL等级</div><div class="chart-box" id="chart-adl"></div></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">各模块完成率</div>
+      <div class="chart-box" id="chart-completion"></div>
+    </div>
+  </section>
+
+  <!-- Tab 2: 频率分析 -->
+  <section class="tab-content" id="tab-frequency">
+    <div class="freq-layout">
+      <aside class="freq-sidebar" id="freqSidebar">
+        <h3>变量列表</h3>
+        <div class="var-tree" id="varTree"></div>
+      </aside>
+      <div class="freq-main" id="freqMain">
+        <div class="freq-placeholder">👈 请从左侧选择变量查看频率分布</div>
+        <div class="chart-box freq-chart" id="chart-frequency"></div>
+        <div class="freq-table-wrap" id="freqTableWrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 3: 描述统计 -->
+  <section class="tab-content" id="tab-stats">
+    <div class="stat-cards" id="dimCards">
+      <div class="stat-card accent1"><div class="stat-value">--</div><div class="stat-label">基础护理需求</div></div>
+      <div class="stat-card accent2"><div class="stat-value">--</div><div class="stat-label">健康管理需求</div></div>
+      <div class="stat-card accent3"><div class="stat-value">--</div><div class="stat-label">健康科普需求</div></div>
+      <div class="stat-card accent4"><div class="stat-value">--</div><div class="stat-label">护理需求总均分</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card half"><div class="chart-title">Likert条目均值排序（护理需求C模块）</div><div class="chart-box" id="chart-likert-bar"></div></div>
+      <div class="chart-card half"><div class="chart-title">ADL总分分布</div><div class="chart-box" id="chart-adl-hist"></div></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Likert条目描述统计表（按均值降序）</div>
+      <div class="table-wrap">
+        <table class="data-table" id="table-likert">
+          <thead><tr><th>变量</th><th>条目</th><th>均值</th><th>标准差</th><th>中位数</th><th>最小值</th><th>最大值</th><th>N</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 4: 交叉分析 -->
+  <section class="tab-content" id="tab-crosstab">
+    <div class="crosstab-controls">
+      <div class="crosstab-selects">
+        <div class="select-group">
+          <label>行变量（Row）</label>
+          <select id="crosstabRow" class="form-select"></select>
+        </div>
+        <div class="select-group">
+          <label>列变量（Column）</label>
+          <select id="crosstabCol" class="form-select"></select>
+        </div>
+        <button class="btn btn-primary" onclick="runCrosstab()">🔀 分析</button>
+      </div>
+      <div class="crosstab-presets">
+        <span class="preset-label">快速预设：</span>
+        <button class="btn btn-sm btn-outline preset-btn" data-row="A2" data-col="Need_High">性别×需求</button>
+        <button class="btn btn-sm btn-outline preset-btn" data-row="Age_Group" data-col="Need_High">年龄×需求</button>
+        <button class="btn btn-sm btn-outline preset-btn" data-row="A5" data-col="Need_High">居住×需求</button>
+        <button class="btn btn-sm btn-outline preset-btn" data-row="Age_Group" data-col="D3">年龄×偏好</button>
+        <button class="btn btn-sm btn-outline preset-btn" data-row="EmptyNest" data-col="Need_High">空巢×需求</button>
+        <button class="btn btn-sm btn-outline preset-btn" data-row="ADL_Grade" data-col="Need_High">ADL×需求</button>
+      </div>
+    </div>
+    <div class="crosstab-results" id="crosstabResults">
+      <div class="crosstab-placeholder">选择行变量和列变量后点击"分析"查看交叉表</div>
+    </div>
+  </section>
+
+  <!-- Tab 5: 个体查看 -->
+  <section class="tab-content" id="tab-responses">
+    <div class="response-nav">
+      <button class="btn btn-outline" onclick="navResponse('prev')">◀ 上一条</button>
+      <span class="response-info" id="responseInfo">--</span>
+      <button class="btn btn-outline" onclick="navResponse('next')">下一条 ▶</button>
+      <input type="number" id="responseJumper" class="form-input" placeholder="跳转到编号" style="width:120px">
+      <button class="btn btn-outline btn-sm" onclick="jumpResponse()">跳转</button>
+    </div>
+    <div class="response-list-panel">
+      <div class="response-list" id="responseList"></div>
+      <div class="response-detail" id="responseDetail">
+        <div class="placeholder">选择左侧答卷查看详情</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 6: 数据导出 -->
+  <section class="tab-content" id="tab-export">
+    <div class="export-cards">
+      <div class="export-card">
+        <div class="export-icon">📊</div>
+        <h3>Excel 完整数据导出</h3>
+        <p>包含原始数据、计算得分、值标签。双Sheet：数据表 + 编码表</p>
+        <button class="btn btn-primary" onclick="doExport('excel')">下载 Excel (.xlsx)</button>
+      </div>
+      <div class="export-card">
+        <div class="export-icon">📄</div>
+        <h3>CSV 数据导出</h3>
+        <p>UTF-8编码，含变量名行和中文标签行，兼容Excel直接打开</p>
+        <button class="btn btn-primary" onclick="doExport('csv')">下载 CSV</button>
+      </div>
+      <div class="export-card">
+        <div class="export-icon">📐</div>
+        <h3>SPSS 就绪格式导出</h3>
+        <p>纯数值编码 + 变量标签 + 值标签表，可直接导入SPSS使用语法模板</p>
+        <button class="btn btn-primary" onclick="doExport('spss')">下载 SPSS 格式 (.xlsx)</button>
+      </div>
+    </div>
+    <div class="export-info" id="exportInfo"></div>
+  </section>
+
+</main>
+
+<!-- 上传弹窗 -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📁 上传调查数据</h3>
+      <button class="modal-close" onclick="hideUploadModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>支持从HTML问卷导出的 <strong>JSON</strong> 文件或 <strong>CSV</strong> 文件</p>
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-hint">拖拽文件到此处 或 点击选择文件</div>
+        <input type="file" id="fileInput" accept=".json,.csv" style="display:none">
+      </div>
+      <div class="upload-progress" id="uploadProgress" style="display:none">
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+        <p id="uploadMsg"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 筛选面板弹窗 -->
+<div class="modal-overlay" id="filterPanel">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🔍 添加筛选条件</h3>
+      <button class="modal-close" onclick="hideFilterPanel()">✕</button>
+    </div>
+    <div class="modal-body filter-panel-body" id="filterPanelBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideFilterPanel()">取消</button>
+      <button class="btn btn-primary" onclick="applyFilters()">应用筛选</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/utils.js"></script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>

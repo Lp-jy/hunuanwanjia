@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社区老年人健康护理服务需求调查 · 护暖万家</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","微软雅黑",sans-serif;background:#f0f4f8;color:#2c3e50;line-height:1.6}
+.container{max-width:720px;margin:0 auto;padding:16px}
+
+/* Header */
+.header{background:linear-gradient(135deg,#1a5276,#2E86C1);color:white;padding:16px 20px;text-align:center;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+.header h1{font-size:18px;margin-bottom:4px}
+.header .sub{font-size:12px;opacity:0.85}
+
+/* Progress */
+.progress-bar{background:white;border-radius:8px;padding:12px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06);display:flex;align-items:center;gap:12px}
+.progress-bar .bar{flex:1;height:8px;background:#e0e6eb;border-radius:4px;overflow:hidden}
+.progress-bar .bar-fill{height:100%;background:linear-gradient(90deg,#27ae60,#2ecc71);border-radius:4px;transition:width 0.3s}
+.progress-bar .text{font-size:12px;color:#7f8c8d;white-space:nowrap}
+
+/* Page */
+.page{display:none;animation:fadeIn 0.3s}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Card */
+.card{background:white;border-radius:12px;padding:20px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.card h3{font-size:15px;color:#1a5276;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #eaf2f8}
+.card .subtitle{font-size:12px;color:#7f8c8d;margin-bottom:12px}
+
+/* Question */
+.q-block{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #f0f0f0}
+.q-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.q-title{font-size:14px;font-weight:600;margin-bottom:8px}
+.q-title .q-num{color:#2E86C1;margin-right:4px}
+.q-title .required{color:#e74c3c;margin-left:2px}
+
+/* Options */
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #e1e8ed;border-radius:8px;cursor:pointer;transition:all 0.15s;font-size:14px}
+.opt:hover{border-color:#2E86C1;background:#f8fafc}
+.opt.selected{border-color:#2E86C1;background:#eaf2f8}
+.opt input[type=radio],.opt input[type=checkbox]{accent-color:#2E86C1;width:16px;height:16px;cursor:pointer}
+.opt label{flex:1;cursor:pointer}
+
+/* Matrix table */
+.matrix-table{width:100%;border-collapse:collapse;font-size:12px;overflow-x:auto;display:block}
+.matrix-table th,.matrix-table td{padding:8px 6px;text-align:center;border:1px solid #e1e8ed}
+.matrix-table th{background:#eaf2f8;font-weight:600;white-space:nowrap;position:sticky;top:0}
+.matrix-table .row-label{text-align:left;font-size:12px;min-width:140px}
+.matrix-table td:hover{background:#f8fafc}
+
+/* Barthel */
+.barthel-row{display:flex;align-items:center;padding:6px 0;border-bottom:1px dotted #e1e8ed;font-size:13px}
+.barthel-row .b-label{flex:1;min-width:150px}
+.barthel-row .b-opts{display:flex;gap:8px;flex-wrap:wrap}
+.barthel-row .b-opt{padding:4px 10px;border:1px solid #e1e8ed;border-radius:16px;cursor:pointer;font-size:12px;white-space:nowrap;transition:all 0.15s}
+.barthel-row .b-opt:hover{border-color:#2E86C1}
+.barthel-row .b-opt.selected{background:#2E86C1;color:white;border-color:#2E86C1}
+
+/* Inputs */
+input[type=number],input[type=text],textarea{width:100%;padding:8px 12px;border:1px solid #e1e8ed;border-radius:8px;font-size:14px;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:#2E86C1;box-shadow:0 0 0 3px rgba(46,134,193,0.1)}
+textarea{resize:vertical;min-height:60px}
+
+/* Nav buttons */
+.nav-btns{display:flex;gap:12px;margin-top:16px}
+.btn{padding:12px 24px;border:none;border-radius:8px;font-size:15px;cursor:pointer;font-family:inherit;transition:all 0.2s;text-align:center}
+.btn-primary{background:#2E86C1;color:white;flex:1}
+.btn-primary:hover{background:#1a5276}
+.btn-outline{background:white;color:#2E86C1;border:1px solid #2E86C1}
+.btn-outline:hover{background:#eaf2f8}
+.btn-submit{background:#27ae60;color:white;flex:1;font-size:16px;font-weight:600}
+.btn-submit:hover{background:#219a52}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+
+/* Warning */
+.warning{background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:10px 14px;font-size:12px;color:#856404;margin-top:8px;display:none}
+.warning.show{display:block}
+
+/* Consent */
+.consent-box{background:#fef9e7;border:1px solid #f9e79f;border-radius:8px;padding:14px;font-size:13px;margin-bottom:16px;line-height:1.8}
+
+/* Toast */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#2c3e50;color:white;padding:10px 24px;border-radius:24px;font-size:14px;z-index:999;opacity:0;transition:opacity 0.3s}
+.toast.show{opacity:1}
+
+/* Responsive */
+@media(max-width:480px){
+  .container{padding:8px}
+  .card{padding:14px}
+  .barthel-row{flex-direction:column;align-items:flex-start;gap:4px}
+  .matrix-table{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>🏥 社区老年人健康护理服务需求调查</h1>
+  <div class="sub">广西医科大学护理学院 · 护暖万家项目</div>
+</div>
+
+<div class="progress-bar">
+  <span class="text" id="progressText">第 1/8 页</span>
+  <div class="bar"><div class="bar-fill" id="progressFill" style="width:12%"></div></div>
+</div>
+
+<form id="surveyForm" novalidate>
+<div id="pagesContainer">
+
+<!-- Page 0: 知情同意 -->
+<div class="page active" data-page="0">
+  <div class="card">
+    <h3>📋 知情同意书</h3>
+    <div class="consent-box">
+      <p><strong>尊敬的老年朋友：</strong></p>
+      <p>您好！我们是广西医科大学护理学院的研究团队。</p>
+      <p><strong>研究目的：</strong>了解社区老年人对健康护理服务的实际需求与偏好。</p>
+      <p><strong>参与内容：</strong>填写一份问卷（约15-20分钟），由调查员读出问题，您口头回答即可。</p>
+      <p><strong>您的权利：</strong></p>
+      <ul>
+        <li>参与完全自愿，可随时退出</li>
+        <li>不想回答的问题可以直接跳过</li>
+        <li>所有信息严格保密，以编号代替姓名，仅用于学术研究</li>
+      </ul>
+      <p><strong>联系方式：</strong>林鹏，18776013320</p>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="required">*</span> 我已了解以上信息，同意参与：</div>
+      <div class="opts">
+        <div class="opt" onclick="selectRadio(this,'consent','agree')">
+          <input type="radio" name="consent" value="agree" required> <label>同意参与调查</label>
+        </div>
+        <div class="opt" onclick="selectRadio(this,'consent','disagree')">
+          <input type="radio" name="consent" value="disagree"> <label>不同意（将跳至结束页）</label>
+        </div>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-title">签名/按手印：</div>
+      <input type="text" name="signature" placeholder="（选填）">
+    </div>
+  </div>
+</div>
+
+<!-- Page 1: 模块A - 基本信息 -->
+<div class="page" data-page="1">
+  <div class="card">
+    <h3>📝 基本信息（模块A）</h3>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A1.</span><span class="required">*</span> 年龄（周岁）</div>
+      <input type="number" name="A1" min="60" max="120" required placeholder="请输入年龄">
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A2.</span><span class="required">*</span> 性别</div>
+      <div class="opts" id="A2"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A3.</span> 民族</div>
+      <div class="opts" id="A3"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A4.</span><span class="required">*</span> 婚姻状况</div>
+      <div class="opts" id="A4"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A5.</span><span class="required">*</span> 居住方式</div>
+      <div class="opts" id="A5"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A6.</span><span class="required">*</span> 文化程度</div>
+      <div class="opts" id="A6"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A7.</span> 退休前职业</div>
+      <div class="opts" id="A7"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A8.</span><span class="required">*</span> 月均收入（含养老金、子女赡养等）</div>
+      <div class="opts" id="A8"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 2: 模块A续 -->
+<div class="page" data-page="2">
+  <div class="card">
+    <h3>📝 基本信息 续（模块A）</h3>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A9.</span> 主要经济来源（可多选）</div>
+      <div class="opts" id="A9"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A10.</span><span class="required">*</span> 医保类型</div>
+      <div class="opts" id="A10"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A11.</span> 子女数量</div>
+      <div class="opts" id="A11"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A12.</span> 子女探望频率（无子女则跳过）</div>
+      <div class="opts" id="A12"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A13.</span> 家到社区卫生服务中心的距离</div>
+      <div class="opts" id="A13"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A14.</span> 是否知道社区有老年护理服务</div>
+      <div class="opts" id="A14"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A15.</span> 目前主要由谁照顾日常生活</div>
+      <div class="opts" id="A15"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 3: 模块A - 健康状况 -->
+<div class="page" data-page="3">
+  <div class="card">
+    <h3>📝 健康状况（模块A续）</h3>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A16.</span><span class="required">*</span> 患有以下哪些慢性病？（多选）</div>
+      <div class="opts" id="A16"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-title"><span class="q-num">A18.</span><span class="required">*</span> 自评健康状况</div>
+      <div class="opts" id="A18"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 4: Barthel ADL -->
+<div class="page" data-page="4">
+  <div class="card">
+    <h3>🏃 日常生活自理能力（Barthel指数）</h3>
+    <div class="subtitle">请根据近一周的<strong>实际表现</strong>选择（非"有能力但没做"）</div>
+    <div id="barthelContainer"></div>
+  </div>
+</div>
+
+<!-- Page 5: 模块C - 护理需求（上）-->
+<div class="page" data-page="5">
+  <div class="card">
+    <h3>💊 护理服务需求评估（1/2）</h3>
+    <div class="subtitle">请根据您目前的<strong>实际需要程度</strong>选择</div>
+    <div id="dim1Container"></div>
+  </div>
+</div>
+
+<!-- Page 6: 模块C - 护理需求（下）+ 模块D -->
+<div class="page" data-page="6">
+  <div class="card">
+    <h3>💊 护理服务需求评估（2/2）</h3>
+    <div id="dim2Container"></div>
+  </div>
+</div>
+
+<!-- Page 7: 模块D - 服务偏好 -->
+<div class="page" data-page="7">
+  <div class="card">
+    <h3>🎯 服务模式偏好（模块D）</h3>
+    <div id="dContainer"></div>
+  </div>
+</div>
+
+<!-- Page 8: 模块E + F -->
+<div class="page" data-page="8">
+  <div class="card">
+    <h3>🚧 护理服务利用障碍（模块E）</h3>
+    <div class="subtitle">请评价以下因素对您的影响程度</div>
+    <div id="eContainer"></div>
+  </div>
+  <div class="card">
+    <h3>😊 满意度（模块F）</h3>
+    <div id="fContainer"></div>
+  </div>
+</div>
+
+</div><!-- /pagesContainer -->
+
+<div class="warning" id="warningMsg"></div>
+
+<div class="nav-btns" id="navBtns">
+  <button type="button" class="btn btn-outline" id="btnPrev" onclick="prevPage()">◀ 上一页</button>
+  <button type="button" class="btn btn-primary" id="btnNext" onclick="nextPage()">下一页 ▶</button>
+  <button type="button" class="btn btn-submit" id="btnSubmit" style="display:none" onclick="submitSurvey()">✅ 提交问卷</button>
+</div>
+</form>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ 问卷配置 ============
+const RADIO_OPTS = {
+  A2: ['① 男','② 女'],
+  A3: ['① 汉族','② 壮族','③ 其他'],
+  A4: ['① 已婚且配偶健在','② 丧偶','③ 离异/未婚'],
+  A5: ['① 与配偶同住','② 与子女同住','③ 独居','④ 仅与配偶同住（空巢）','⑤ 入住养老机构'],
+  A6: ['① 小学及以下','② 初中','③ 高中/中专','④ 大专及以上'],
+  A7: ['① 机关/事业单位','② 企业职工','③ 农民','④ 个体经营','⑤ 无固定职业','⑥ 其他'],
+  A8: ['① <1000元','② 1000-2999元','③ 3000-4999元','④ ≥5000元'],
+  A9: ['□ 养老金/退休金','□ 子女赡养','□ 个人储蓄/投资','□ 政府补贴/低保','□ 仍在工作','□ 其他'],
+  A10: ['① 城镇职工基本医疗保险','② 城乡居民基本医疗保险','③ 商业医疗保险','④ 无医保','⑤ 其他'],
+  A11: ['① 无子女','② 1个','③ 2个','④ 3个及以上'],
+  A12: ['① 每天','② 每周1-2次','③ 每月1-3次','④ 每季度1-2次','⑤ 半年及以上一次','⑥ 几乎不来'],
+  A13: ['① 步行<10分钟(<500m)','② 步行10-20分钟(500m-1km)','③ 步行20-30分钟(1-2km)','④ 步行>30分钟(>2km)'],
+  A14: ['① 知道且使用过','② 知道但未使用过','③ 不知道'],
+  A15: ['① 自己照顾自己','② 配偶','③ 子女/孙子女','④ 保姆/护工','⑤ 社区工作人员','⑥ 其他'],
+  A16: ['□ 高血压','□ 糖尿病','□ 冠心病','□ 脑卒中（中风）','□ 慢性阻塞性肺病','□ 关节炎/风湿','□ 骨质疏松','□ 白内障/青光眼','□ 肿瘤','□ 其他','□ 无慢性病'],
+  A18: ['① 非常好','② 较好','③ 一般','④ 较差','⑤ 很差'],
+};
+
+const BARTHEL_ITEMS = [
+  {id:'B1',label:'进食',opts:[{v:10,t:'独立'},{v:5,t:'需部分帮助'},{v:0,t:'需极大帮助/依赖'}]},
+  {id:'B2',label:'洗澡',opts:[{v:5,t:'独立'},{v:0,t:'依赖'}]},
+  {id:'B3',label:'修饰（洗脸、刷牙、梳头等）',opts:[{v:5,t:'独立'},{v:0,t:'依赖'}]},
+  {id:'B4',label:'穿衣（含系鞋带、扣扣子）',opts:[{v:10,t:'独立'},{v:5,t:'需部分帮助'},{v:0,t:'依赖'}]},
+  {id:'B5',label:'大便控制',opts:[{v:10,t:'正常'},{v:5,t:'偶尔失禁'},{v:0,t:'频繁失禁'}]},
+  {id:'B6',label:'小便控制',opts:[{v:10,t:'正常'},{v:5,t:'偶尔失禁'},{v:0,t:'频繁失禁'}]},
+  {id:'B7',label:'如厕（擦净、整理衣裤、冲水）',opts:[{v:10,t:'独立'},{v:5,t:'需部分帮助'},{v:0,t:'依赖'}]},
+  {id:'B8',label:'床椅转移',opts:[{v:15,t:'独立'},{v:10,t:'需小帮助'},{v:5,t:'需大帮助'},{v:0,t:'完全依赖'}]},
+  {id:'B9',label:'平地行走（45米）',opts:[{v:15,t:'独立'},{v:10,t:'需小帮助'},{v:5,t:'需轮椅'},{v:0,t:'不能'}]},
+  {id:'B10',label:'上下楼梯',opts:[{v:10,t:'独立'},{v:5,t:'需帮助'},{v:0,t:'不能'}]},
+];
+
+const LIKERT5_LABELS = ['1=完全不需要','2=不太需要','3=一般','4=比较需要','5=非常需要'];
+const LIKERT5_IMPACT_LABELS = ['1=完全不影响','2=影响较小','3=中等影响','4=影响较大','5=影响极大'];
+
+const DIM1_ITEMS = [
+  'C1:血压测量、血糖检测等常规生命体征监测','C2:小伤口消毒换药、简单包扎',
+  'C3:尿管、胃管、造瘘口等管道的清洁与固定','C4:翻身叩背、压疮（褥疮）预防与护理',
+  'C5:口腔清洁护理（特别是戴假牙者）','C6:皮肤清洁护理（洗澡辅助、皮肤干燥护理等）',
+  'C7:辅助翻身、体位变化（防止长期卧床不适）','C8:大小便护理（失禁护理、导尿管管理等）',
+];
+const DIM2_ITEMS = [
+  'C9:慢性病（高血压/糖尿病等）定期随访与监测','C10:用药指导与服药提醒',
+  'C11:建立个人健康档案并定期更新','C12:通过手机/电话/视频向医生或护理专家咨询',
+  'C13:个性化饮食方案指导','C14:康复训练指导',
+  'C15:心理疏导、情绪支持与陪伴交流','C16:中医养生指导（穴位按摩、中药泡脚、药膳食疗）',
+];
+const DIM3_ITEMS = [
+  'C17:慢性病日常自我管理知识','C18:中风、心梗等常见老年急症的早期识别与急救',
+  'C19:居家防跌倒知识与家庭安全改造指导','C20:安全用药知识',
+  'C21:季节性健康防护知识','C22:智能手机、健康手环等智能设备的使用教学',
+];
+
+const D_QUESTIONS = {
+  D1:{label:'如果有护理专业的大学生来社区提供护理服务，您愿意接受吗？',opts:['① 非常愿意','② 比较愿意','③ 一般','④ 不太愿意','⑤ 完全不愿意']},
+  D3:{label:'您更偏好哪种服务形式？',opts:['① 社区定点服务','② 上门服务','③ 两者结合']},
+  D6:{label:'您希望护理服务的频率大约是？',opts:['① 每周≥3次','② 每周2次','③ 每周1次','④ 每两周1次','⑤ 每月1次','⑥ 有需要随时联系']},
+  D7:{label:'您每月最多愿意为护理服务支付多少钱？',opts:['① <50元','② 50-99元','③ 100-199元','④ 200-349元','⑤ 350-500元','⑥ >500元']},
+};
+const E_ITEMS = [
+  'E1:经济障碍：护理服务费用太高','E2:信息障碍：不知道哪里有服务',
+  'E3:地理障碍：服务点太远','E4:信任障碍：对非医院人员不够信任',
+  'E5:替代障碍：已有家属照顾','E6:认知障碍：年纪大了不需要',
+  'E7:质量顾虑：担心服务质量','E8:家庭顾虑：家里人不放心',
+];
+const F1_OPTS = ['① 非常满意','② 比较满意','③ 一般','④ 不太满意','⑤ 非常不满意','⑥ 从未用过，不了解'];
+
+// ============ 构建页面 ============
+let currentPage = 0;
+const TOTAL_PAGES = 9; // 0-8
+
+function buildAllPages(){
+  // Radio questions
+  for(const [id,opts] of Object.entries(RADIO_OPTS)){
+    const isCheckbox = opts[0].startsWith('□');
+    const container = document.getElementById(id);
+    if(!container) continue;
+    opts.forEach((opt,i)=>{
+      const div = document.createElement('div');
+      div.className = 'opt';
+      const input = document.createElement('input');
+      input.type = isCheckbox ? 'checkbox' : 'radio';
+      input.name = id;
+      input.value = i+1;
+      div.appendChild(input);
+      const label = document.createElement('label');
+      label.textContent = opt.replace(/^[□①②③④⑤⑥⑦⑧⑨⑩]\s*/,'');
+      div.appendChild(label);
+      div.addEventListener('click',function(e){
+        if(e.target===input) return;
+        if(isCheckbox){input.checked=!input.checked;div.classList.toggle('selected',input.checked)}
+        else{
+          container.querySelectorAll('.opt').forEach(o=>{o.classList.remove('selected');o.querySelector('input').checked=false});
+          input.checked=true;div.classList.add('selected');
+        }
+      });
+      container.appendChild(div);
+    });
+  }
+
+  // Barthel
+  const bCont = document.getElementById('barthelContainer');
+  BARTHEL_ITEMS.forEach(item=>{
+    const row = document.createElement('div');
+    row.className = 'barthel-row';
+    row.innerHTML = `<span class="b-label"><strong>${item.id}</strong> ${item.label}</span>`;
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'b-opts';
+    item.opts.forEach(o=>{
+      const span = document.createElement('span');
+      span.className = 'b-opt';
+      span.textContent = `${o.t}分`;
+      span.title = o.t;
+      span.dataset.value = o.v;
+      span.addEventListener('click',function(){
+        optsDiv.querySelectorAll('.b-opt').forEach(s=>s.classList.remove('selected'));
+        span.classList.add('selected');
+        span.dataset.selected = '1';
+      });
+      optsDiv.appendChild(span);
+    });
+    row.appendChild(optsDiv);
+    bCont.appendChild(row);
+  });
+
+  // Likert tables (dim1)
+  buildLikertTable('dim1Container', DIM1_ITEMS, '基础护理需求', LIKERT5_LABELS);
+  // Likert tables (dim2+dim3)
+  buildLikertTable('dim2Container', [...DIM2_ITEMS, ...DIM3_ITEMS], '健康管理需求 & 健康科普需求', LIKERT5_LABELS);
+
+  // Module D
+  const dCont = document.getElementById('dContainer');
+  for(const [id,q] of Object.entries(D_QUESTIONS)){
+    const div = document.createElement('div');
+    div.className = 'q-block';
+    div.innerHTML = `<div class="q-title"><span class="q-num">${id}.</span><span class="required">*</span> ${q.label}</div>`;
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    q.opts.forEach((opt,i)=>{
+      const od = document.createElement('div');
+      od.className = 'opt';
+      od.innerHTML = `<input type="radio" name="${id}" value="${i+1}"><label>${opt.replace(/^[①②③④⑤⑥]\s*/,'')}</label>`;
+      od.addEventListener('click',function(e){
+        if(e.target.tagName==='INPUT') return;
+        optsDiv.querySelectorAll('.opt').forEach(o=>{o.classList.remove('selected');o.querySelector('input').checked=false});
+        od.querySelector('input').checked=true;od.classList.add('selected');
+      });
+      optsDiv.appendChild(od);
+    });
+    div.appendChild(optsDiv);
+    dCont.appendChild(div);
+  }
+
+  // Module E
+  buildLikertTable('eContainer', E_ITEMS, '障碍因素评价', LIKERT5_IMPACT_LABELS);
+
+  // Module F
+  const fCont = document.getElementById('fContainer');
+  fCont.innerHTML = `<div class="q-block">
+    <div class="q-title"><span class="q-num">F1.</span> 对社区卫生服务中心的老年护理服务总体满意度</div>
+    <div class="opts" id="F1"></div>
+  </div>
+  <div class="q-block">
+    <div class="q-title"><span class="q-num">F4.</span> 社区最需要增加或改善的三个老年护理服务</div>
+    <textarea name="F4" rows="3" placeholder="请填写您的建议"></textarea>
+  </div>
+  <div class="q-block">
+    <div class="q-title"><span class="q-num">F5.</span> 关于社区老年护理服务，您还有什么想说的？</div>
+    <textarea name="F5" rows="2" placeholder="请填写您的建议（选填）"></textarea>
+  </div>`;
+  // Build F1 opts
+  const f1Div = document.getElementById('F1');
+  F1_OPTS.forEach((opt,i)=>{
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.innerHTML = `<input type="radio" name="F1" value="${i+1}"><label>${opt.replace(/^[①②③④⑤⑥]\s*/,'')}</label>`;
+    div.addEventListener('click',function(e){
+      if(e.target.tagName==='INPUT') return;
+      f1Div.querySelectorAll('.opt').forEach(o=>{o.classList.remove('selected');o.querySelector('input').checked=false});
+      div.querySelector('input').checked=true;div.classList.add('selected');
+    });
+    f1Div.appendChild(div);
+  });
+}
+
+function buildLikertTable(containerId, items, title, colLabels){
+  const cont = document.getElementById(containerId);
+  if(!cont) return;
+  cont.innerHTML = `<div class="subtitle">1=完全不需要 &nbsp; 2=不太需要 &nbsp; 3=一般 &nbsp; 4=比较需要 &nbsp; 5=非常需要</div>
+    <div style="overflow-x:auto"><table class="matrix-table"><thead><tr><th>条目</th>${colLabels.slice(0,5).map(l=>`<th>${l.slice(0,3)}</th>`).join('')}</tr></thead><tbody></tbody></table></div>`;
+  const tbody = cont.querySelector('tbody');
+  items.forEach(item=>{
+    const [id,label] = item.split(':');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="row-label">${id} ${label}</td>`;
+    for(let i=1;i<=5;i++){
+      const td = document.createElement('td');
+      td.innerHTML = `<input type="radio" name="${id}" value="${i}" style="accent-color:#2E86C1">`;
+      td.style.cursor = 'pointer';
+      td.addEventListener('click',function(e){
+        const radio = td.querySelector('input');
+        radio.checked = true;
+        // 清除同行其他选中样式
+        const allTds = tr.querySelectorAll('td');
+        allTds.forEach(t=>t.style.background='');
+        td.style.background = '#eaf2f8';
+      });
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+// ============ 页面导航 ============
+function updateNav(){
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnSubmit = document.getElementById('btnSubmit');
+  const progressText = document.getElementById('progressText');
+  const progressFill = document.getElementById('progressFill');
+
+  btnPrev.style.display = currentPage === 0 ? 'none' : '';
+  progressText.textContent = `第 ${currentPage+1}/${TOTAL_PAGES} 页`;
+  progressFill.style.width = ((currentPage+1)/TOTAL_PAGES*100)+'%';
+
+  if(currentPage === TOTAL_PAGES-1){
+    btnNext.style.display = 'none';
+    btnSubmit.style.display = '';
+  } else {
+    btnNext.style.display = '';
+    btnSubmit.style.display = 'none';
+  }
+
+  // Check consent
+  if(currentPage === 0){
+    const consent = document.querySelector('input[name="consent"]:checked');
+    if(consent && consent.value === 'disagree'){
+      window.location.href = '/survey/thanks';
+      return;
+    }
+  }
+}
+
+function showPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const page = document.querySelector(`.page[data-page="${n}"]`);
+  if(page) page.classList.add('active');
+  currentPage = n;
+  updateNav();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextPage(){
+  // 验证当前页必填项
+  const page = document.querySelector(`.page[data-page="${currentPage}"]`);
+  const required = page.querySelectorAll('[required]');
+  let ok = true;
+  required.forEach(el=>{
+    if(el.type === 'radio'){
+      const name = el.name;
+      if(!page.querySelector(`input[name="${name}"]:checked`)){
+        ok = false; el.closest('.q-block')?.style && (el.closest('.q-block').style.border = '2px solid #e74c3c');
+      }
+    } else if(el.type === 'number' || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'){
+      if(!el.value.trim()){ok=false;el.style.border='2px solid #e74c3c'}
+    }
+  });
+  if(!ok){
+    document.getElementById('warningMsg').textContent = '请填写当前页的必填项（标有*号）后再继续';
+    document.getElementById('warningMsg').classList.add('show');
+    setTimeout(()=>document.getElementById('warningMsg').classList.remove('show'),3000);
+    return;
+  }
+  showPage(currentPage+1);
+}
+
+function prevPage(){if(currentPage>0) showPage(currentPage-1)}
+
+// ============ 提交 ============
+function selectRadio(div, name, value){
+  div.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+  div.classList.add('selected');
+  div.querySelector('input').checked = true;
+}
+
+async function submitSurvey(){
+  const data = {};
+
+  // Collect all form data
+  const form = document.getElementById('surveyForm');
+  const fd = new FormData(form);
+
+  // Process radio/checkbox
+  for(const id of Object.keys(RADIO_OPTS)){
+    const isCheckbox = RADIO_OPTS[id][0].startsWith('□');
+    if(isCheckbox){
+      const checked = form.querySelectorAll(`input[name="${id}"]:checked`);
+      data[id] = Array.from(checked).map(c=>c.value).join(',');
+    } else {
+      const checked = form.querySelector(`input[name="${id}"]:checked`);
+      data[id] = checked ? checked.value : '';
+    }
+  }
+
+  // Barthel
+  document.querySelectorAll('#barthelContainer .barthel-row').forEach(row=>{
+    const id = row.querySelector('.b-label strong').textContent;
+    const selected = row.querySelector('.b-opt.selected');
+    data['BARTHEL_'+id] = selected ? selected.dataset.value : '';
+  });
+
+  // Likert items
+  for(const item of [...DIM1_ITEMS,...DIM2_ITEMS,...DIM3_ITEMS]){
+    const id = item.split(':')[0];
+    const checked = form.querySelector(`input[name="${id}"]:checked`);
+    data['C_'+id] = checked ? checked.value : '';
+  }
+  for(const item of E_ITEMS){
+    const id = item.split(':')[0];
+    const checked = form.querySelector(`input[name="${id}"]:checked`);
+    data['E_'+id] = checked ? checked.value : '';
+  }
+
+  // D questions
+  for(const id of Object.keys(D_QUESTIONS)){
+    const checked = form.querySelector(`input[name="${id}"]:checked`);
+    data[id] = checked ? checked.value : '';
+  }
+
+  // F1
+  const f1 = form.querySelector('input[name="F1"]:checked');
+  data['F1'] = f1 ? f1.value : '';
+
+  // A1 (age)
+  data['A1'] = form.querySelector('input[name="A1"]')?.value || '';
+
+  // Text
+  data['F4'] = form.querySelector('textarea[name="F4"]')?.value || '';
+  data['F5'] = form.querySelector('textarea[name="F5"]')?.value || '';
+
+  // Check consent
+  const consent = form.querySelector('input[name="consent"]:checked');
+  if(!consent || consent.value !== 'agree'){showToast('请先同意参与调查');return}
+
+  // Signature
+  data['signature'] = form.querySelector('input[name="signature"]')?.value || '';
+
+  // Disable button
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  btn.textContent = '正在提交...';
+
+  try {
+    const resp = await fetch('/api/submit',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    const result = await resp.json();
+    if(resp.ok && result.status==='ok'){
+      window.location.href = '/survey/thanks';
+    } else {
+      showToast('提交失败：'+ (result.error||'未知错误'));
+      btn.disabled = false;
+      btn.textContent = '✅ 提交问卷';
+    }
+  } catch(err){
+    showToast('网络错误，请重试');
+    btn.disabled = false;
+    btn.textContent = '✅ 提交问卷';
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ============ 初始化 ============
+buildAllPages();
+updateNav();
+</script>
+</body>
+</html>

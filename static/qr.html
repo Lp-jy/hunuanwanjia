@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>扫码访问 · 护暖万家</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","微软雅黑",sans-serif;background:#f0f4f8;min-height:100vh;display:flex;justify-content:center;align-items:center}
+.container{text-align:center;padding:20px}
+h1{color:#1a5276;margin-bottom:32px}
+.cards{display:flex;gap:32px;flex-wrap:wrap;justify-content:center}
+.card{background:white;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(0,0,0,0.1);text-align:center;width:280px}
+.card h3{color:#1a5276;margin-bottom:12px}
+.card .url{font-size:18px;font-weight:600;color:#2E86C1;margin-bottom:12px;word-break:break-all;padding:8px;background:#eaf2f8;border-radius:8px}
+.card .qr{margin:12px 0}
+.card .qr canvas{display:block;margin:0 auto}
+.card .tip{font-size:12px;color:#7f8c8d;margin-top:8px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+<div class="container">
+<h1>🏥 护暖万家 · 手机扫码访问</h1>
+<div class="cards">
+<div class="card" id="card-survey">
+  <h3>📝 填写问卷</h3>
+  <div class="url" id="url-survey"></div>
+  <div class="qr"><canvas id="qr-survey"></canvas></div>
+  <div class="tip">受访者扫码填写调查问卷</div>
+</div>
+<div class="card" id="card-dash">
+  <h3>📊 数据仪表盘</h3>
+  <div class="url" id="url-dash"></div>
+  <div class="qr"><canvas id="qr-dash"></canvas></div>
+  <div class="tip">电脑上查看更佳，手机也可访问</div>
+</div>
+</div>
+</div>
+<script>
+const port = window.location.port || '5000';
+const host = window.location.hostname;
+const BASE = `http://${host}:${port}`;
+document.getElementById('url-survey').textContent = `${BASE}/survey`;
+document.getElementById('url-dash').textContent = BASE;
+if(typeof QRCode !== 'undefined'){
+  new QRCode(document.getElementById('qr-survey'),{text:`${BASE}/survey`,width:180,height:180,colorDark:'#1a5276'});
+  new QRCode(document.getElementById('qr-dash'),{text:BASE,width:180,height:180,colorDark:'#1a5276'});
+}
+</script>
+</body>
+</html>
